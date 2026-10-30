@@ -617,6 +617,14 @@ class Serializer(six.with_metaclass(SerializerMetaclass, BaseSerializer)):
     pass
 
 
+def reverse_relations(options, many_to_many=False):
+    return [
+        field for field in options.get_fields()
+        if field.auto_created and not field.concrete
+        and field.many_to_many == many_to_many
+    ]
+
+
 class ModelSerializerOptions(SerializerOptions):
     """
     Meta class options for ModelSerializer
@@ -733,8 +741,8 @@ class ModelSerializer(Serializer):
         else:
             # Reverse relationships are only included if they are explicitly
             # present in the `fields` option on the serializer
-            reverse_rels = opts.get_all_related_objects()
-            reverse_rels += opts.get_all_related_many_to_many_objects()
+            reverse_rels = reverse_relations(opts)
+            reverse_rels += reverse_relations(opts, many_to_many=True)
 
         for relation in reverse_rels:
             accessor_name = relation.get_accessor_name()
@@ -928,13 +936,13 @@ class ModelSerializer(Serializer):
         meta = self.opts.model._meta
 
         # Reverse fk or one-to-one relations
-        for (obj, model) in meta.get_all_related_objects_with_model():
+        for obj in reverse_relations(meta):
             field_name = obj.get_accessor_name()
             if field_name in attrs:
                 related_data[field_name] = attrs.pop(field_name)
 
         # Reverse m2m relations
-        for (obj, model) in meta.get_all_related_m2m_objects_with_model():
+        for obj in reverse_relations(meta, many_to_many=True):
             field_name = obj.get_accessor_name()
             if field_name in attrs:
                 m2m_data[field_name] = attrs.pop(field_name)
@@ -1006,8 +1014,7 @@ class ModelSerializer(Serializer):
         if getattr(obj, '_related_data', None):
             related_fields = dict([
                 (field.get_accessor_name(), field)
-                for field, model
-                in obj._meta.get_all_related_objects_with_model()
+                for field in reverse_relations(obj._meta)
             ])
             for accessor_name, related in obj._related_data.items():
                 if isinstance(related, RelationsList):
@@ -1023,7 +1030,7 @@ class ModelSerializer(Serializer):
 
                 elif isinstance(related, models.Model):
                     # Nested reverse one-one relationship
-                    fk_field = obj._meta.get_field_by_name(accessor_name)[0].field.name
+                    fk_field = related_fields[accessor_name].field.name
                     setattr(related, fk_field, obj)
                     self.save_object(related)
                 else:
