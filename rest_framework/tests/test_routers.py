@@ -3,7 +3,7 @@ from django.db import models
 from django.test import TestCase
 from django.core.exceptions import ImproperlyConfigured
 from rest_framework import serializers, viewsets, permissions
-from rest_framework.compat import include, patterns, url
+from rest_framework.compat import include, url
 from rest_framework.decorators import link, action
 from rest_framework.response import Response
 from rest_framework.routers import SimpleRouter, DefaultRouter
@@ -11,7 +11,7 @@ from rest_framework.test import APIRequestFactory
 
 factory = APIRequestFactory()
 
-urlpatterns = patterns('',)
+urlpatterns = []
 
 
 class BasicViewSet(viewsets.ViewSet):
@@ -93,9 +93,9 @@ class TestCustomLookupFields(TestCase):
 
         from rest_framework.tests import test_routers
         urls = getattr(test_routers, 'urlpatterns')
-        urls += patterns('',
+        urls += [
             url(r'^', include(self.router.urls)),
-        )
+        ]
 
     def test_custom_lookup_field_route(self):
         detail_route = self.router.urls[-1]

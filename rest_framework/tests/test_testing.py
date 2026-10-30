@@ -5,7 +5,7 @@ from io import BytesIO
 
 from django.contrib.auth.models import User
 from django.test import TestCase
-from rest_framework.compat import patterns, url
+from rest_framework.compat import url
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.test import APIClient, APIRequestFactory, force_authenticate
@@ -28,10 +28,10 @@ def session_view(request):
     })
 
 
-urlpatterns = patterns('',
+urlpatterns = [
     url(r'^view/$', view),
     url(r'^session-view/$', session_view),
-)
+]
 
 
 class TestAPITestClient(TestCase):

@@ -1,16 +1,15 @@
 from django.core.urlresolvers import reverse
 
-from rest_framework.compat import patterns, url
+from rest_framework.compat import url
 from rest_framework.test import APITestCase
 from rest_framework.tests.models import NullableForeignKeySource
 from rest_framework.tests.serializers import NullableFKSourceSerializer
 from rest_framework.tests.views import NullableFKSourceDetail
 
 
-urlpatterns = patterns(
-    '',
+urlpatterns = [
     url(r'^objects/(?P<pk>\d+)/$', NullableFKSourceDetail.as_view(), name='object-detail'),
-)
+]
 
 
 class NullableForeignKeyTests(APITestCase):
