@@ -19,7 +19,7 @@ from decimal import Decimal
 from django.core.paginator import Page
 from django.db import models
 from django.forms import widgets
-from django.utils.datastructures import SortedDict
+from collections import OrderedDict as SortedDict
 from rest_framework.compat import get_concrete_model, six
 from rest_framework.settings import api_settings
 
@@ -107,6 +107,10 @@ class SortedDictWithMetadata(SortedDict):
     """
     A sorted dict-like object, that can have additional properties attached.
     """
+    def __reduce__(self):
+        """Preserve field order without pickling serializer metadata."""
+        return self.__class__, (SortedDict(self),)
+
     def __getstate__(self):
         """
         Used by pickle (e.g., caching).
