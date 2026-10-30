@@ -257,7 +257,9 @@ class TemplateHTMLRenderer(BaseRenderer):
             template = self.resolve_template(template_names)
 
         context = self.resolve_context(data, request, response)
-        return template.render(context)
+        if isinstance(template, Template):
+            return template.render(context)
+        return template.render(context.flatten())
 
     def resolve_template(self, template_names):
         return loader.select_template(template_names)
@@ -317,7 +319,9 @@ class StaticHTMLRenderer(TemplateHTMLRenderer):
             request = renderer_context['request']
             template = self.get_exception_template(response)
             context = self.resolve_context(data, request, response)
-            return template.render(context)
+            if isinstance(template, Template):
+                return template.render(context)
+            return template.render(context.flatten())
 
         return data
 
@@ -346,8 +350,7 @@ class HTMLFormRenderer(BaseRenderer):
         request = renderer_context['request']
 
         template = loader.get_template(self.template)
-        context = RequestContext(request, {'form': data})
-        return template.render(context)
+        return template.render({'form': data})
 
 
 class BrowsableAPIRenderer(BaseRenderer):
@@ -590,7 +593,6 @@ class BrowsableAPIRenderer(BaseRenderer):
 
         template = loader.get_template(self.template)
         context = self.get_context(data, accepted_media_type, renderer_context)
-        context = RequestContext(renderer_context['request'], context)
         ret = template.render(context)
 
         # Munge DELETE Response code to allow us to return content
