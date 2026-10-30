@@ -51,10 +51,18 @@ class DjangoFilterBackend(BaseFilterBackend):
 
         if filter_fields:
             class AutoFilterSet(self.default_filter_set):
+                o = django_filters.ChoiceFilter(
+                    choices=[(prefix + name, prefix + name)
+                             for name in filter_fields for prefix in ('', '-')],
+                    method='order_queryset',
+                )
+
+                def order_queryset(self, queryset, name, value):
+                    return queryset.order_by(value)
+
                 class Meta:
                     model = queryset.model
                     fields = filter_fields
-                    order_by = True
             return AutoFilterSet
 
         return None
@@ -63,7 +71,12 @@ class DjangoFilterBackend(BaseFilterBackend):
         filter_class = self.get_filter_class(view, queryset)
 
         if filter_class:
-            return filter_class(request.QUERY_PARAMS, queryset=queryset).qs
+            data = request.QUERY_PARAMS
+            if not getattr(view, 'filter_class', None) and not data.get('o'):
+                # Retain order_by=True's first-filter default and native validation.
+                data = data.copy()
+                data['o'] = next(iter(filter_class.base_filters))
+            return filter_class(data, queryset=queryset).qs
 
         return queryset
 
