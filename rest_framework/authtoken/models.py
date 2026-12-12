@@ -31,6 +31,8 @@ class Token(models.Model):
     def save(self, *args, **kwargs):
         if not self.key:
             self.key = self.generate_key()
+        if isinstance(self.key, bytes):
+            self.key = self.key.decode("ascii")
         return super(Token, self).save(*args, **kwargs)
 
     def generate_key(self):
