@@ -2,8 +2,9 @@ from __future__ import unicode_literals, absolute_import
 from django import template
 from django.urls import reverse, NoReverseMatch
 from django.http import QueryDict
+from django.middleware.csrf import get_token
 from django.utils.encoding import iri_to_uri
-from django.utils.html import escape
+from django.utils.html import escape, format_html
 from django.utils.safestring import SafeData, mark_safe
 from rest_framework.compat import urlparse, force_text, six, smart_urlquote
 import re
@@ -136,8 +137,14 @@ def optional_logout(request):
     except NoReverseMatch:
         return ''
 
-    snippet = "<a href='%s?next=%s'>Log out</a>" % (logout_url, request.path)
-    return snippet
+    return format_html(
+        '<form method="post" action="{}">'
+        '<input type="hidden" name="csrfmiddlewaretoken" value="{}">'
+        '<input type="hidden" name="next" value="{}">'
+        '<button type="submit" class="btn btn-link">Log out</button>'
+        '</form>',
+        logout_url, get_token(request), request.path,
+    )
 
 
 @register.simple_tag
