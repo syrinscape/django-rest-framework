@@ -531,8 +531,8 @@ class ManyToManyThroughTarget(models.Model):
 
 
 class ManyToManyThrough(models.Model):
-    source = models.ForeignKey('ManyToManyThroughSource')
-    target = models.ForeignKey(ManyToManyThroughTarget)
+    source = models.ForeignKey('ManyToManyThroughSource', on_delete=models.CASCADE)
+    target = models.ForeignKey(ManyToManyThroughTarget, on_delete=models.CASCADE)
 
 
 class ManyToManyThroughSource(models.Model):

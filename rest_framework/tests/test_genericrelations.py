@@ -1,6 +1,6 @@
 from __future__ import unicode_literals
 from django.contrib.contenttypes.models import ContentType
-from django.contrib.contenttypes.generic import GenericRelation, GenericForeignKey
+from django.contrib.contenttypes.fields import GenericRelation, GenericForeignKey
 from django.db import models
 from django.test import TestCase
 from rest_framework import serializers
@@ -13,7 +13,7 @@ class Tag(models.Model):
     Tags have a descriptive slug, and are attached to an arbitrary object.
     """
     tag = models.SlugField()
-    content_type = models.ForeignKey(ContentType)
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField()
     tagged_item = GenericForeignKey('content_type', 'object_id')
 
@@ -101,6 +101,18 @@ class TestGenericRelations(TestCase):
         self.assertTrue(serializer.is_valid())
         serializer.save()
         self.assertEqual(serializer.object.tags.count(), 2)
+
+    def test_save_generic_foreign_key(self):
+        class TagSerializer(serializers.ModelSerializer):
+            class Meta:
+                model = Tag
+                fields = ('tag',)
+
+        serializer = TagSerializer()
+        tag = self.bookmark.tags.get(tag='django')
+        instance = serializer.restore_object({'tagged_item': self.note}, instance=tag)
+        serializer.save_object(instance)
+        self.assertEqual(instance.tagged_item, self.note)
 
     def test_generic_fk(self):
         """

@@ -90,7 +90,7 @@ class Person(RESTFrameworkModel):
 
 class BlogPost(RESTFrameworkModel):
     title = models.CharField(max_length=100)
-    writer = models.ForeignKey(Person, null=True, blank=True)
+    writer = models.ForeignKey(Person, on_delete=models.CASCADE, null=True, blank=True)
 
     def get_first_comment(self):
         return self.blogpostcomment_set.all()[0]
@@ -98,7 +98,7 @@ class BlogPost(RESTFrameworkModel):
 
 class BlogPostComment(RESTFrameworkModel):
     text = models.TextField()
-    blog_post = models.ForeignKey(BlogPost)
+    blog_post = models.ForeignKey(BlogPost, on_delete=models.CASCADE)
 
 
 class Album(RESTFrameworkModel):
@@ -107,7 +107,7 @@ class Album(RESTFrameworkModel):
 
 class Photo(RESTFrameworkModel):
     description = models.TextField()
-    album = models.ForeignKey(Album)
+    album = models.ForeignKey(Album, on_delete=models.CASCADE)
 
 
 # Model for issue #324
@@ -117,7 +117,7 @@ class BlankFieldModel(RESTFrameworkModel):
 
 # Model for issue #380
 class OptionalRelationModel(RESTFrameworkModel):
-    other = models.ForeignKey('OptionalRelationModel', blank=True, null=True)
+    other = models.ForeignKey('OptionalRelationModel', on_delete=models.CASCADE, blank=True, null=True)
 
 
 # Model for RegexField
@@ -143,13 +143,13 @@ class ForeignKeyTarget(RESTFrameworkModel):
 
 class ForeignKeySource(RESTFrameworkModel):
     name = models.CharField(max_length=100)
-    target = models.ForeignKey(ForeignKeyTarget, related_name='sources')
+    target = models.ForeignKey(ForeignKeyTarget, on_delete=models.CASCADE, related_name='sources')
 
 
 # Nullable ForeignKey
 class NullableForeignKeySource(RESTFrameworkModel):
     name = models.CharField(max_length=100)
-    target = models.ForeignKey(ForeignKeyTarget, null=True, blank=True,
+    target = models.ForeignKey(ForeignKeyTarget, on_delete=models.CASCADE, null=True, blank=True,
                                related_name='nullable_sources')
 
 
@@ -160,7 +160,7 @@ class OneToOneTarget(RESTFrameworkModel):
 
 class NullableOneToOneSource(RESTFrameworkModel):
     name = models.CharField(max_length=100)
-    target = models.OneToOneField(OneToOneTarget, null=True, blank=True,
+    target = models.OneToOneField(OneToOneTarget, on_delete=models.CASCADE, null=True, blank=True,
                                   related_name='nullable_source')
 
 

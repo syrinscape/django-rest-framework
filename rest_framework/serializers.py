@@ -1007,8 +1007,15 @@ class ModelSerializer(Serializer):
         obj.save(**kwargs)
 
         if getattr(obj, '_m2m_data', None):
-            for accessor_name, object_list in obj._m2m_data.items():
-                setattr(obj, accessor_name, object_list)
+            single_fields = {
+                field.name for field in obj._meta.private_fields
+                if not (field.one_to_many or field.many_to_many)
+            }
+            for accessor_name, value in obj._m2m_data.items():
+                if accessor_name in single_fields:
+                    setattr(obj, accessor_name, value)
+                else:
+                    getattr(obj, accessor_name).set(value)
             del(obj._m2m_data)
 
         if getattr(obj, '_related_data', None):
@@ -1033,8 +1040,9 @@ class ModelSerializer(Serializer):
                     fk_field = related_fields[accessor_name].field.name
                     setattr(related, fk_field, obj)
                     self.save_object(related)
+                elif related_fields[accessor_name].one_to_many:
+                    getattr(obj, accessor_name).set(related)
                 else:
-                    # Reverse FK or reverse one-one
                     setattr(obj, accessor_name, related)
             del(obj._related_data)
 
