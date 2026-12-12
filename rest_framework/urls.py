@@ -21,6 +21,6 @@ app_name = 'rest_framework'
 template_name = {'template_name': 'rest_framework/login.html'}
 
 urlpatterns = [
-    url(r'^login/$', views.login, template_name, name='login'),
-    url(r'^logout/$', views.logout, template_name, name='logout'),
+    url(r'^login/$', views.LoginView.as_view(**template_name), name='login'),
+    url(r'^logout/$', views.LogoutView.as_view(**template_name), name='logout'),
 ]
