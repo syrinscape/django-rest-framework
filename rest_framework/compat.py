@@ -17,19 +17,8 @@ try:
 except ImportError:
     from rest_framework import six
 
-from django.conf.urls import url, include
-
-# Handle django.utils.encoding rename:
-# smart_unicode -> smart_text
-# force_unicode -> force_text
-try:
-    from django.utils.encoding import smart_text
-except ImportError:
-    from django.utils.encoding import smart_unicode as smart_text
-try:
-    from django.utils.encoding import force_text
-except ImportError:
-    from django.utils.encoding import force_unicode as force_text
+from django.urls import include, re_path as url
+from django.utils.encoding import force_str as force_text, smart_str as smart_text
 
 
 # HttpResponseBase only exists from 1.5 onwards
