@@ -73,7 +73,7 @@ class RelatedField(WritableField):
                 )
                 self.queryset = related_model._default_manager.all()
             else:  # Forward
-                self.queryset = manager.field.rel.to._default_manager.all()
+                self.queryset = manager.field.remote_field.model._default_manager.all()
 
     ### We need this stuff to make form choices work...
 

@@ -407,14 +407,14 @@ class ModelField(WritableField):
             self.validators.append(validators.MaxValueValidator(self.max_value))
 
     def from_native(self, value):
-        rel = getattr(self.model_field, "rel", None)
+        rel = getattr(self.model_field, "remote_field", None)
         if rel is not None:
-            return rel.to._meta.get_field(rel.field_name).to_python(value)
+            return rel.model._meta.get_field(rel.field_name).to_python(value)
         else:
             return self.model_field.to_python(value)
 
     def field_to_native(self, obj, field_name):
-        value = self.model_field._get_val_from_obj(obj)
+        value = self.model_field.value_from_object(obj)
         if is_protected_type(value):
             return value
         return self.model_field.value_to_string(obj)
