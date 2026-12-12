@@ -13,7 +13,7 @@ import json
 import django
 from django import forms
 from django.core.exceptions import ImproperlyConfigured
-from django.http.multipartparser import parse_header
+from django.utils.http import parse_header_parameters
 from django.template import RequestContext, loader, Template
 from django.test.client import encode_multipart
 from django.utils.xmlutils import SimplerXMLGenerator
@@ -74,7 +74,7 @@ class JSONRenderer(BaseRenderer):
         if accepted_media_type:
             # If the media type looks like 'application/json; indent=4',
             # then pretty print the result.
-            base_media_type, params = parse_header(accepted_media_type.encode('ascii'))
+            base_media_type, params = parse_header_parameters(accepted_media_type)
             indent = params.get('indent', indent)
             try:
                 indent = max(min(int(indent), 8), 0)
