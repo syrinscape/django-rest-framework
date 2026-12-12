@@ -17,6 +17,7 @@ from rest_framework.compat import url
 from django.contrib.auth import views
 
 
+app_name = 'rest_framework'
 template_name = {'template_name': 'rest_framework/login.html'}
 
 urlpatterns = [
