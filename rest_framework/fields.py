@@ -39,9 +39,11 @@ def is_simple_callable(obj):
     if not (function or method):
         return False
 
-    args, _, _, defaults = inspect.getargspec(obj)
-    len_args = len(args) if function else len(args) - 1
-    len_defaults = len(defaults) if defaults else 0
+    spec = inspect.getfullargspec(obj)
+    if len(spec.kwonlyargs) > len(spec.kwonlydefaults or {}):
+        return False
+    len_args = len(spec.args) if function else len(spec.args) - 1
+    len_defaults = len(spec.defaults or ())
     return len_args <= len_defaults
 
 

@@ -27,7 +27,7 @@ class BasePermission(object):
         """
         Return `True` if permission is granted, `False` otherwise.
         """
-        if len(inspect.getargspec(self.has_permission).args) == 4:
+        if len(inspect.getfullargspec(self.has_permission).args) == 4:
             warnings.warn(
                 'The `obj` argument in `has_permission` is deprecated. '
                 'Use `has_object_permission()` instead for object permissions.',
