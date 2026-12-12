@@ -76,7 +76,11 @@ class DjangoFilterBackend(BaseFilterBackend):
                 # Retain order_by=True's first-filter default and native validation.
                 data = data.copy()
                 data['o'] = next(iter(filter_class.base_filters))
-            return filter_class(data, queryset=queryset).qs
+            filters = filter_class(data, queryset=queryset)
+            # django-filter 2 otherwise ignores invalid ordering and returns all rows.
+            if not filters.is_valid():
+                return queryset.none()
+            return filters.qs
 
         return queryset
 
