@@ -72,6 +72,16 @@ class Django18RelationshipMetadataTests(TestCase):
         self.assertTrue(field.many)
         self.assertIs(field.queryset.model, ManyToManySource)
 
+    def test_implicit_writable_reverse_many_to_many_uses_source_queryset(self):
+        class WritableReverseSerializer(serializers.ModelSerializer):
+            sources = serializers.PrimaryKeyRelatedField(many=True)
+
+            class Meta:
+                model = ManyToManyTarget
+
+        field = WritableReverseSerializer().fields['sources']
+        self.assertIs(field.queryset.model, ManyToManySource)
+
     def test_implicit_writable_reverse_field_uses_related_queryset(self):
         class WritableReverseSerializer(serializers.ModelSerializer):
             sources = serializers.PrimaryKeyRelatedField(many=True)

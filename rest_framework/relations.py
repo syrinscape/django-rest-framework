@@ -72,6 +72,9 @@ class RelatedField(WritableField):
                     manager.related, 'related_model', manager.related.model
                 )
                 self.queryset = related_model._default_manager.all()
+            elif hasattr(manager, 'rel') and getattr(manager, 'reverse', True):
+                # Reverse foreign keys and reverse many-to-many descriptors.
+                self.queryset = manager.rel.related_model._default_manager.all()
             else:  # Forward
                 self.queryset = manager.field.remote_field.model._default_manager.all()
 
