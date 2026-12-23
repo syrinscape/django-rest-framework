@@ -72,10 +72,14 @@ class RelatedField(WritableField):
                     manager.related, 'related_model', manager.related.model
                 )
                 self.queryset = related_model._default_manager.all()
-            elif hasattr(manager, 'rel') and getattr(manager, 'reverse', True):
+            elif (
+                hasattr(manager, "rel")
+                and getattr(manager, "reverse", True)
+                and not manager.field.one_to_many
+            ):
                 # Reverse foreign keys and reverse many-to-many descriptors.
                 self.queryset = manager.rel.related_model._default_manager.all()
-            else:  # Forward
+            else:  # Forward fields and GenericRelation.
                 self.queryset = manager.field.remote_field.model._default_manager.all()
 
     ### We need this stuff to make form choices work...

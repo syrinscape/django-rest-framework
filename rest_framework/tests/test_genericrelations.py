@@ -73,6 +73,20 @@ class TestGenericRelations(TestCase):
         }
         self.assertEqual(serializer.data, expected)
 
+    def test_generic_relation_by_primary_key(self):
+        class BookmarkSerializer(serializers.ModelSerializer):
+            tags = serializers.PrimaryKeyRelatedField(many=True)
+
+            class Meta:
+                model = Bookmark
+                fields = ("tags",)
+
+        tag = self.bookmark.tags.get(tag="python")
+        serializer = BookmarkSerializer(self.bookmark, data={"tags": [tag.pk]})
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        serializer.save()
+        self.assertEqual(list(self.bookmark.tags.all()), [tag])
+
     def test_generic_nested_relation(self):
         """
         Test saving a GenericRelation field via a nested serializer.
