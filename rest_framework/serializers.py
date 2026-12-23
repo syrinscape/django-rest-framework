@@ -1016,7 +1016,10 @@ class ModelSerializer(Serializer):
                 if accessor_name in generic_collections and isinstance(value, RelationsList):
                     # set() compares primary keys. Save nested objects with
                     # their content type and object ID before that comparison.
-                    manager.add(*value, bulk=False)
+                    for item in value:
+                        setattr(item, manager.content_type_field_name, manager.content_type)
+                        setattr(item, manager.object_id_field_name, obj.pk)
+                        self.save_object(item)
                 manager.set(value)
             del(obj._m2m_data)
 

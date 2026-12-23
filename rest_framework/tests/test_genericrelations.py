@@ -13,6 +13,7 @@ class Tag(models.Model):
     Tags have a descriptive slug, and are attached to an arbitrary object.
     """
     tag = models.SlugField()
+    notes = models.ManyToManyField("Note", blank=True)
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField()
     tagged_item = GenericForeignKey('content_type', 'object_id')
@@ -116,6 +117,32 @@ class TestGenericRelations(TestCase):
         serializer.save()
         self.assertEqual(serializer.object.tags.count(), 2)
 
+    def test_replace_nested_tags_with_notes(self):
+        class TagSerializer(serializers.ModelSerializer):
+            class Meta:
+                model = Tag
+                fields = ("id", "tag", "notes")
+
+        class BookmarkSerializer(serializers.ModelSerializer):
+            tags = TagSerializer(many=True, allow_add_remove=True)
+
+            class Meta:
+                model = Bookmark
+                fields = ("tags",)
+
+        data = {"tags": [{"tag": "new", "notes": [self.note.pk]}]}
+        serializer = BookmarkSerializer(self.bookmark, data=data)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        serializer.save()
+        tag = self.bookmark.tags.get()
+        self.assertEqual(tag.tag, "new")
+        self.assertEqual(list(tag.notes.all()), [self.note])
+
+        serializer = BookmarkSerializer(self.bookmark, data={"tags": []})
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        serializer.save()
+        self.assertFalse(self.bookmark.tags.exists())
+
     def test_save_generic_foreign_key(self):
         class TagSerializer(serializers.ModelSerializer):
             class Meta:
@@ -145,7 +172,7 @@ class TestGenericRelations(TestCase):
 
             class Meta:
                 model = Tag
-                exclude = ('id', 'content_type', 'object_id')
+                exclude = ("id", "content_type", "object_id", "notes")
 
         serializer = TagSerializer(Tag.objects.all(), many=True)
         expected = [
