@@ -1,6 +1,6 @@
 from __future__ import unicode_literals
 from django.db import models
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 
@@ -70,7 +70,7 @@ class Comment(RESTFrameworkModel):
 
 class ActionItem(RESTFrameworkModel):
     title = models.CharField(max_length=200)
-    started = models.NullBooleanField(default=False)
+    started = models.BooleanField(null=True, blank=True, default=False)
     done = models.BooleanField(default=False)
     info = CustomField(default='---', max_length=12)
 
