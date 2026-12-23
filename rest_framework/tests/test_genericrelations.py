@@ -112,7 +112,13 @@ class TestGenericRelations(TestCase):
         tag = self.bookmark.tags.get(tag='django')
         instance = serializer.restore_object({'tagged_item': self.note}, instance=tag)
         serializer.save_object(instance)
+        instance.refresh_from_db()
         self.assertEqual(instance.tagged_item, self.note)
+
+        new_tag = serializer.restore_object({'tag': 'new', 'tagged_item': self.note})
+        serializer.save_object(new_tag)
+        new_tag.refresh_from_db()
+        self.assertEqual(new_tag.tagged_item, self.note)
 
     def test_generic_fk(self):
         """

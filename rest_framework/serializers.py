@@ -947,12 +947,13 @@ class ModelSerializer(Serializer):
             if field_name in attrs:
                 m2m_data[field_name] = attrs.pop(field_name)
 
-        # Forward m2m relations
-        if issubclass(meta.many_to_many.__class__, tuple):
-            temp_m2m = list(meta.many_to_many)
-        else:
-            temp_m2m = meta.many_to_many
-        for field in temp_m2m + meta.private_fields:
+        # Single generic references set columns on the object itself.
+        # Only collections need to wait for a saved parent.
+        collections = list(meta.many_to_many) + [
+            field for field in meta.private_fields
+            if field.one_to_many or field.many_to_many
+        ]
+        for field in collections:
             if field.name in attrs:
                 m2m_data[field.name] = attrs.pop(field.name)
 
@@ -1007,15 +1008,16 @@ class ModelSerializer(Serializer):
         obj.save(**kwargs)
 
         if getattr(obj, '_m2m_data', None):
-            single_fields = {
-                field.name for field in obj._meta.private_fields
-                if not (field.one_to_many or field.many_to_many)
+            generic_collections = {
+                field.name for field in obj._meta.private_fields if field.one_to_many
             }
             for accessor_name, value in obj._m2m_data.items():
-                if accessor_name in single_fields:
-                    setattr(obj, accessor_name, value)
-                else:
-                    getattr(obj, accessor_name).set(value)
+                manager = getattr(obj, accessor_name)
+                if accessor_name in generic_collections and isinstance(value, RelationsList):
+                    # set() compares primary keys. Save nested objects with
+                    # their content type and object ID before that comparison.
+                    manager.add(*value, bulk=False)
+                manager.set(value)
             del(obj._m2m_data)
 
         if getattr(obj, '_related_data', None):
